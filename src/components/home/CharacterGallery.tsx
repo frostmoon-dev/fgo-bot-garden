@@ -2,13 +2,14 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createSession } from "@/app/actions/sessions";
 import { FaceThumb } from "@/components/sprite/SpriteView";
 import { resolveCell } from "@/components/sprite/sheet";
 import { ColorDot } from "@/components/ui/ColorDot";
 import { ErrorText } from "@/components/ui/ErrorText";
 import { useAsync } from "@/components/ui/useAsync";
+import { useDialogFocus } from "@/components/ui/useDialogFocus";
 import { unwrap } from "@/lib/actionResult";
 import { resolveProfile } from "@/lib/ascension";
 import { bondLevel, bondProgress } from "@/lib/bond";
@@ -40,6 +41,9 @@ function AscensionDialog({
   onStart: (spriteSetId: string) => void;
   onClose: () => void;
 }) {
+  const dialogRef = useRef<HTMLDivElement>(null);
+  useDialogFocus(dialogRef, true);
+
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
     window.addEventListener("keydown", onKey);
@@ -49,6 +53,8 @@ function AscensionDialog({
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/60 sm:items-center sm:p-6" onClick={onClose}>
       <div
+        ref={dialogRef}
+        tabIndex={-1}
         role="dialog"
         aria-modal="true"
         aria-label={`Start a story with ${character.name}`}
@@ -60,7 +66,7 @@ function AscensionDialog({
             <h2 className="font-title text-2xl font-semibold">Start a story with {character.name}</h2>
             <p className="mt-1 text-sm text-muted">Choose an ascension. You can switch later in the story&apos;s Menu.</p>
           </div>
-          <button type="button" onClick={onClose} className="min-h-10 rounded-lg px-3 text-sm text-muted hover:bg-raised hover:text-ink">
+          <button type="button" onClick={onClose} className="btn btn-quiet px-3">
             Close
           </button>
         </div>
@@ -105,6 +111,7 @@ export function CharacterGallery({
   const router = useRouter();
   const { pending, error, run } = useAsync();
   const [choosing, setChoosing] = useState<CharacterView | null>(null);
+  const [query, setQuery] = useState("");
 
   function start(id: string, spriteSetId: string | null = null) {
     run(async () => {
@@ -127,47 +134,68 @@ export function CharacterGallery({
     );
   }
 
+  const q = query.trim().toLowerCase();
+  const visible = q
+    ? characters.filter((c) => `${c.name} ${c.aliases.join(" ")} ${c.description}`.toLowerCase().includes(q))
+    : characters;
+
   return (
     <div>
       <ErrorText error={error} />
-      <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
-        {characters.map((c) => (
-          <li key={c.id} className="card group overflow-hidden">
-            <button
-              type="button"
-              disabled={pending}
-              onClick={() => begin(c)}
-              className="block w-full text-left disabled:opacity-60"
-              aria-label={`Start a new story with ${c.name}`}
-            >
-              <Portrait character={c} className="aspect-square w-full transition-transform duration-300 group-hover:scale-[1.03]" />
-            </button>
-            <div className="p-3 sm:p-4">
-              <p className="flex min-w-0 items-center gap-2 font-name text-lg">
-                <ColorDot color={c.color} />
-                <span className="truncate">{c.name}</span>
-              </p>
-              <div className="mt-1.5">
-                <BondBadge points={bonds[c.id] ?? 0} />
+      {characters.length >= 8 && (
+        <label className="mb-5 block max-w-sm">
+          <span className="sr-only">Filter characters</span>
+          <input
+            type="search"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Filter characters…"
+            className="field text-sm"
+          />
+        </label>
+      )}
+      {visible.length === 0 ? (
+        <p className="py-8 text-sm text-muted">No characters match “{query.trim()}”.</p>
+      ) : (
+        <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
+          {visible.map((c) => (
+            <li key={c.id} className="card group overflow-hidden">
+              <button
+                type="button"
+                disabled={pending}
+                onClick={() => begin(c)}
+                className="block w-full text-left disabled:opacity-60"
+                aria-label={`Start a new story with ${c.name}`}
+              >
+                <Portrait character={c} className="aspect-square w-full transition-transform duration-300 group-hover:scale-[1.03]" />
+              </button>
+              <div className="p-3 sm:p-4">
+                <p className="flex min-w-0 items-center gap-2 font-name text-lg">
+                  <ColorDot color={c.color} />
+                  <span className="truncate">{c.name}</span>
+                </p>
+                <div className="mt-1.5">
+                  <BondBadge points={bonds[c.id] ?? 0} />
+                </div>
+                {interludeReady[c.id] && (
+                  <Link href={`/characters/${c.id}?tab=bond`} className="inline-flex min-h-10 items-center text-sm font-medium text-accent hover:underline">
+                    Interlude {interludeReady[c.id]} unlocked
+                  </Link>
+                )}
+                <p className="mt-2 line-clamp-2 h-[2.75em] text-sm leading-snug text-muted">{c.description || "No description yet."}</p>
+                <div className="mt-3 flex flex-wrap items-center gap-1 sm:mt-4">
+                  <button type="button" disabled={pending} onClick={() => begin(c)} className="btn btn-outline flex-1 px-3">
+                    Start
+                  </button>
+                  <Link href={`/characters/${c.id}`} className="btn btn-quiet px-3">
+                    Edit
+                  </Link>
+                </div>
               </div>
-              {interludeReady[c.id] && (
-                <Link href={`/characters/${c.id}?tab=bond`} className="inline-flex min-h-10 items-center text-sm font-medium text-accent hover:underline">
-                  Interlude {interludeReady[c.id]} unlocked
-                </Link>
-              )}
-              <p className="mt-2 line-clamp-2 h-[2.75em] text-sm leading-snug text-muted">{c.description || "No description yet."}</p>
-              <div className="mt-3 flex flex-wrap items-center gap-1 sm:mt-4">
-                <button type="button" disabled={pending} onClick={() => begin(c)} className="btn btn-outline flex-1 px-3">
-                  Start
-                </button>
-                <Link href={`/characters/${c.id}`} className="btn btn-quiet px-3">
-                  Edit
-                </Link>
-              </div>
-            </div>
-          </li>
-        ))}
-      </ul>
+            </li>
+          ))}
+        </ul>
+      )}
       {choosing && (
         <AscensionDialog
           character={choosing}

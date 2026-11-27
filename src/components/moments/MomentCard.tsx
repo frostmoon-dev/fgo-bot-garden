@@ -18,10 +18,10 @@ export function MomentCard({ moment, large = false }: { moment: MomentInput; lar
         </div>
       )}
       <div
-        className={`absolute inset-x-[3%] bottom-[4%] rounded-lg border border-line bg-canvas/85 ${large ? "px-6 py-4 text-base sm:text-lg" : "px-[3%] py-[2.5%] text-[min(3.6cqw,0.95rem)]"}`}
+        className={`vn-moment-box absolute inset-x-[3%] bottom-[4%] rounded-lg border border-line bg-canvas/85 ${large ? "px-6 py-4 text-base sm:text-lg" : "px-[3%] py-[2.5%] text-[min(3.6cqw,0.95rem)]"}`}
       >
         {moment.speaker && (
-          <p className="mb-1 flex items-center gap-2 font-name">
+          <p className="vn-moment-name mb-1 flex items-center gap-2 font-name">
             {moment.color && <ColorDot color={moment.color} />}
             {moment.speaker}
           </p>

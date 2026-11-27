@@ -5,6 +5,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { paletteData, type PaletteData } from "@/app/actions/palette";
 import { createSession } from "@/app/actions/sessions";
 import { unwrap } from "@/lib/actionResult";
+import { useDialogFocus } from "./useDialogFocus";
 
 interface Item {
   id: string;
@@ -36,6 +37,8 @@ export function CommandPalette() {
   const [active, setActive] = useState(0);
   const [busy, setBusy] = useState(false);
   const input = useRef<HTMLInputElement>(null);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  useDialogFocus(dialogRef, open);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -120,6 +123,8 @@ export function CommandPalette() {
   return (
     <div className="fixed inset-0 z-[60] flex items-start justify-center bg-black/50 p-4 pt-[12vh]" onClick={close}>
       <div
+        ref={dialogRef}
+        tabIndex={-1}
         role="dialog"
         aria-modal="true"
         aria-label="Search"

@@ -1,10 +1,14 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useRef, type ReactNode } from "react";
+import { useDialogFocus } from "@/components/ui/useDialogFocus";
 import { usePlay } from "./usePlay";
 
 export function PanelShell({ title, children }: { title: string; children: ReactNode }) {
   const setPanel = usePlay((s) => s.setPanel);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  useDialogFocus(dialogRef, true);
+
   return (
     <div
       className="fade-in absolute inset-0 z-40 flex items-end justify-center bg-black/55 [--fade:180ms] sm:items-center sm:p-8"
@@ -14,6 +18,8 @@ export function PanelShell({ title, children }: { title: string; children: React
       }}
     >
       <div
+        ref={dialogRef}
+        tabIndex={-1}
         role="dialog"
         aria-modal="true"
         aria-label={title}
@@ -22,7 +28,7 @@ export function PanelShell({ title, children }: { title: string; children: React
       >
         <div className="flex items-center justify-between px-6 pb-2 pt-5">
           <h2 className="font-title text-2xl font-semibold">{title}</h2>
-          <button type="button" className="min-h-10 rounded-lg px-3 text-sm text-muted hover:bg-raised hover:text-ink" onClick={() => setPanel(null)}>
+          <button type="button" className="btn btn-quiet px-3" onClick={() => setPanel(null)}>
             Close
           </button>
         </div>

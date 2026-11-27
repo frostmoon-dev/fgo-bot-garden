@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { reloadData, saveSettings } from "@/app/actions/library";
 import { Button } from "@/components/ui/Button";
 import { ErrorText } from "@/components/ui/ErrorText";
@@ -180,10 +180,33 @@ function Toggle({ title, hint, checked, onChange }: { title: string; hint: strin
   );
 }
 
+const SECTIONS = [
+  ["appearance", "Appearance"],
+  ["reading", "Reading"],
+  ["ai-model", "AI model"],
+  ["memory", "Memory"],
+  ["developer", "Developer"],
+] as const;
+
+function applyPreview(s: SettingsView) {
+  previewAppearance(s.theme, s.customBg, s.font);
+  document.documentElement.dataset.narration = s.narrationStyle;
+  document.documentElement.dataset.frames = s.frameStyle;
+}
+
 export function SettingsForm({ settings }: { settings: SettingsView }) {
   const [form, setForm] = useState(settings);
+  const [baseline, setBaseline] = useState(settings);
+  const baselineRef = useRef(settings);
   const [saved, setSaved] = useState(false);
   const { pending, error, run } = useAsync();
+
+  const dirty = JSON.stringify(form) !== JSON.stringify(baseline);
+
+  // If the user previews a theme/font and leaves without saving, put the saved appearance back.
+  useEffect(() => {
+    return () => applyPreview(baselineRef.current);
+  }, []);
 
   const update = (patch: Partial<SettingsView>) => {
     setSaved(false);
@@ -194,6 +217,12 @@ export function SettingsForm({ settings }: { settings: SettingsView }) {
       if (patch.frameStyle) document.documentElement.dataset.frames = patch.frameStyle;
       return next;
     });
+  };
+
+  const reset = () => {
+    setForm(baseline);
+    setSaved(false);
+    applyPreview(baseline);
   };
 
   const sliders = (list: Slider[]) => (
@@ -226,12 +255,24 @@ export function SettingsForm({ settings }: { settings: SettingsView }) {
 
   return (
     <div className="max-w-3xl">
-      <section>
+      <nav aria-label="Settings sections" className="mb-10 flex gap-2 overflow-x-auto border-b border-line">
+        {SECTIONS.map(([id, label]) => (
+          <a
+            key={id}
+            href={`#${id}`}
+            className="-mb-px inline-flex min-h-11 shrink-0 items-center whitespace-nowrap border-b-2 border-transparent px-3 text-sm text-muted transition-colors hover:border-muted hover:text-ink"
+          >
+            {label}
+          </a>
+        ))}
+      </nav>
+
+      <section id="appearance" className="scroll-mt-24">
         <SectionTitle>Appearance</SectionTitle>
         <AppearancePicker theme={form.theme} customBg={form.customBg} font={form.font} frameStyle={form.frameStyle} onChange={update} />
       </section>
 
-      <section className="mt-14 border-t border-line pt-10">
+      <section id="reading" className="mt-14 scroll-mt-24 border-t border-line pt-10">
         <SectionTitle>Reading</SectionTitle>
         <fieldset className="mb-10">
           <legend className="text-sm font-medium">Narration and actions</legend>
@@ -248,7 +289,7 @@ export function SettingsForm({ settings }: { settings: SettingsView }) {
         </div>
       </section>
 
-      <section className="mt-14 border-t border-line pt-10">
+      <section id="ai-model" className="mt-14 scroll-mt-24 border-t border-line pt-10">
         <SectionTitle hint="Tune the prompt for the model you connected (the Connection page). Start from a preset, then adjust.">AI model</SectionTitle>
         <div className="space-y-10">
           <div>
@@ -390,7 +431,7 @@ export function SettingsForm({ settings }: { settings: SettingsView }) {
         </div>
       </section>
 
-      <section className="mt-14 border-t border-line pt-10">
+      <section id="memory" className="mt-14 scroll-mt-24 border-t border-line pt-10">
         <SectionTitle hint="Pin messages in the Log and write Story memory in the story Menu. Both stay in every prompt.">Memory</SectionTitle>
         <div className="mb-8">
           <Toggle
@@ -403,7 +444,7 @@ export function SettingsForm({ settings }: { settings: SettingsView }) {
         {sliders(MEMORY)}
       </section>
 
-      <section className="mt-14 border-t border-line pt-10">
+      <section id="developer" className="mt-14 scroll-mt-24 border-t border-line pt-10">
         <SectionTitle>Developer</SectionTitle>
         <p className="mb-4 text-sm text-muted">
           How many tokens your stories use, and how much the provider served from its cache:{" "}
@@ -428,22 +469,32 @@ export function SettingsForm({ settings }: { settings: SettingsView }) {
         </p>
       </section>
 
-      <div className="sticky bottom-[calc(3.5rem+env(safe-area-inset-bottom))] z-10 lg:bottom-0 mt-12 flex items-center gap-4 border-t border-line bg-canvas py-4">
+      <div className="sticky bottom-[calc(3.5rem+env(safe-area-inset-bottom))] z-10 mt-12 flex flex-wrap items-center gap-3 border-t border-line bg-canvas py-4 lg:bottom-0">
         <Button
           variant="primary"
           disabled={pending}
           onClick={() =>
             run(async () => {
               unwrap(await saveSettings(form));
+              setBaseline(form);
+              baselineRef.current = form;
               setSaved(true);
             })
           }
         >
           {pending ? "Saving…" : "Save settings"}
         </Button>
-        {saved && <span className="text-sm text-muted">Saved</span>}
+        {dirty && (
+          <Button variant="quiet" disabled={pending} onClick={reset}>
+            Reset
+          </Button>
+        )}
+        {dirty && !pending && <span className="text-sm text-accent">Unsaved changes</span>}
+        {saved && !dirty && <span className="text-sm text-muted">Saved</span>}
+        <div className="basis-full empty:hidden">
+          <ErrorText error={error} />
+        </div>
       </div>
-      <ErrorText error={error} />
     </div>
   );
 }

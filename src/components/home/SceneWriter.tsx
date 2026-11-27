@@ -245,17 +245,27 @@ export function SceneWriter({
             </button>
           ))}
         </div>
-        <label className="mt-6 block max-w-sm">
-          <span className="block text-sm font-medium">Starting background</span>
-          <select className="field mt-2" value={backgroundId} onChange={(e) => setBackgroundId(e.target.value)}>
-            <option value="">The main character&apos;s own</option>
-            {backgrounds.map((b) => (
-              <option key={b.id} value={b.id}>
-                {b.label || b.key}
-              </option>
-            ))}
-          </select>
-        </label>
+        <div className="mt-6 flex flex-wrap items-end gap-4">
+          <label className="block w-full max-w-sm">
+            <span className="block text-sm font-medium">Starting background</span>
+            <select className="field mt-2" value={backgroundId} onChange={(e) => setBackgroundId(e.target.value)}>
+              <option value="">The main character&apos;s own</option>
+              {backgrounds.map((b) => (
+                <option key={b.id} value={b.id}>
+                  {b.label || b.key}
+                </option>
+              ))}
+            </select>
+          </label>
+          {(() => {
+            const bg = backgrounds.find((b) => b.id === backgroundId);
+            if (!bg?.imageUrl) return null;
+            return (
+              // eslint-disable-next-line @next/next/no-img-element -- user-supplied URLs
+              <img src={bg.imageUrl} alt={bg.label || bg.key} className="aspect-video w-40 rounded-lg border border-line object-cover" />
+            );
+          })()}
+        </div>
       </section>
 
       <div className="border-t border-line pt-6">

@@ -45,11 +45,11 @@ export function Nav() {
           <button
             type="button"
             onClick={() => window.dispatchEvent(new Event("open-palette"))}
-            className="ml-auto hidden min-h-10 items-center gap-3 rounded-lg border border-line px-3 text-sm text-muted transition-colors hover:text-ink xl:ml-0 xl:inline-flex"
+            className="hidden min-h-10 items-center gap-2.5 rounded-lg border border-line px-3 text-sm text-muted transition-colors hover:border-muted hover:text-ink lg:inline-flex"
             title="Search (Ctrl+K)"
           >
             Search
-            <kbd className="whitespace-nowrap rounded border border-line bg-canvas px-1.5 font-mono text-[11px] text-muted">Ctrl K</kbd>
+            <kbd className="hidden whitespace-nowrap rounded border border-line bg-canvas px-1.5 font-mono text-[11px] text-muted xl:inline">Ctrl K</kbd>
           </button>
           <nav className="ml-auto hidden items-center gap-0.5 lg:flex xl:gap-1">
             {links.map((l) => (
@@ -57,8 +57,8 @@ export function Nav() {
                 key={l.href}
                 href={l.href}
                 aria-current={active(l.href) ? "page" : undefined}
-                className={`flex min-h-10 items-center whitespace-nowrap rounded-lg px-2.5 text-sm xl:px-3 ${
-                  active(l.href) ? "bg-white/10 font-semibold text-ink" : "text-muted hover:bg-white/5 hover:text-ink"
+                className={`flex min-h-10 items-center whitespace-nowrap rounded-lg px-2 text-sm xl:px-3 ${
+                  active(l.href) ? "bg-raised font-semibold text-ink" : "text-muted hover:bg-raised/60 hover:text-ink"
                 }`}
               >
                 {l.label}
@@ -66,7 +66,7 @@ export function Nav() {
             ))}
             <button
               onClick={() => void logout(router)}
-              className="ml-1 flex min-h-10 items-center whitespace-nowrap rounded-lg px-2.5 text-left text-sm text-muted hover:bg-white/5 hover:text-ink xl:ml-2 xl:px-3"
+              className="ml-1 flex min-h-10 items-center whitespace-nowrap rounded-lg px-2 text-left text-sm text-muted hover:bg-raised/60 hover:text-ink xl:ml-2 xl:px-3"
             >
               Log out
             </button>
@@ -113,7 +113,7 @@ function TabBar({ active }: { active: (href: string) => boolean }) {
                 href={l.href}
                 onClick={() => setMore(false)}
                 aria-current={active(l.href) ? "page" : undefined}
-                className={`flex min-h-12 items-center rounded-lg px-4 ${active(l.href) ? "bg-white/10 font-semibold text-ink" : "text-ink/90"}`}
+                className={`flex min-h-12 items-center rounded-lg px-4 ${active(l.href) ? "bg-raised font-semibold text-ink" : "text-ink/90 hover:bg-raised/60"}`}
               >
                 {l.label}
               </Link>

@@ -12,6 +12,8 @@ export const THEMES = {
   night: { label: "Night", hint: "Deep navy with warm gold accents", bg: "#0f1724", fg: "#edf1f4", accent: "#d7b06a", danger: "#e17c67" },
   chaldea: { label: "Chaldea", hint: "Blue steel with brass highlights", bg: "#111d2b", fg: "#e8edf4", accent: "#d0a35d", danger: "#ea8379" },
   dusk: { label: "Dusk", hint: "Low-light umber with soft gold", bg: "#191511", fg: "#f3eadc", accent: "#d7a96b", danger: "#eb7c69" },
+  apocalypse: { label: "AHS: Apocalypse", hint: "Outpost ash with smoldering ember", bg: "#171213", fg: "#efe7e0", accent: "#d97552", danger: "#e87872" },
+  baobhan: { label: "Baobhan Sith", hint: "Fae plum with thorny rose", bg: "#17111b", fg: "#f2eaf2", accent: "#e06f9b", danger: "#eb7c6f" },
   paper: { label: "Paper", hint: "Warm parchment with dark ink", bg: "#f6f0e8", fg: "#2d2a27", accent: "#8a5b2b", danger: "#b9483f" },
 } satisfies Record<string, ThemeColors & { label: string; hint: string }>;
 

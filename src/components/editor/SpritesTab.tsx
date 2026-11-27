@@ -54,7 +54,7 @@ export function SpritesTab({ character }: { character: CharacterView }) {
                 role="tab"
                 aria-selected={view === id}
                 onClick={() => setView(id)}
-                className={`min-h-9 rounded-md px-4 text-sm ${view === id ? "bg-raised font-medium text-ink" : "text-muted hover:text-ink"}`}
+                className={`min-h-10 rounded-md px-4 text-sm ${view === id ? "bg-raised font-medium text-ink" : "text-muted hover:text-ink"}`}
               >
                 {label}
               </button>

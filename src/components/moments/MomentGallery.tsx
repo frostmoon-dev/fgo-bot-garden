@@ -1,13 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { deleteMoment } from "@/app/actions/moments";
 import { Button } from "@/components/ui/Button";
 import { askConfirm } from "@/components/ui/dialogs";
 import { ErrorText } from "@/components/ui/ErrorText";
 import { LocalTime } from "@/components/ui/LocalTime";
 import { useAsync } from "@/components/ui/useAsync";
+import { useDialogFocus } from "@/components/ui/useDialogFocus";
 import { unwrap } from "@/lib/actionResult";
 import type { MomentView } from "@/lib/moment";
 import { MomentCard } from "./MomentCard";
@@ -15,6 +16,9 @@ import { momentPng } from "./momentImage";
 
 function MomentDialog({ moment, onClose, onDeleted }: { moment: MomentView; onClose: () => void; onDeleted: () => void }) {
   const { pending, error, run } = useAsync();
+  const dialogRef = useRef<HTMLDivElement>(null);
+  useDialogFocus(dialogRef, true);
+
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
     window.addEventListener("keydown", onKey);
@@ -24,6 +28,8 @@ function MomentDialog({ moment, onClose, onDeleted }: { moment: MomentView; onCl
   return (
     <div className="fade-in fixed inset-0 z-50 flex items-end justify-center bg-black/60 [--fade:150ms] sm:items-center sm:p-6" onClick={onClose}>
       <div
+        ref={dialogRef}
+        tabIndex={-1}
         role="dialog"
         aria-modal="true"
         aria-label="Moment"
@@ -87,6 +93,7 @@ function MomentDialog({ moment, onClose, onDeleted }: { moment: MomentView; onCl
 export function MomentGallery({ moments }: { moments: MomentView[] }) {
   const [list, setList] = useState(moments);
   const [open, setOpen] = useState<MomentView | null>(null);
+  const [query, setQuery] = useState("");
 
   if (!list.length) {
     return (
@@ -103,18 +110,44 @@ export function MomentGallery({ moments }: { moments: MomentView[] }) {
     );
   }
 
+  const q = query.trim().toLowerCase();
+  const visible = q
+    ? list.filter((m) => `${m.speaker ?? ""} ${m.text} ${m.storyTitle}`.toLowerCase().includes(q))
+    : list;
+
   return (
     <>
-      <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {list.map((m) => (
-          <li key={m.id}>
-            <button type="button" className="block w-full text-left" onClick={() => setOpen(m)} aria-label={`Open the moment: ${m.text}`}>
-              <MomentCard moment={m} />
-            </button>
-            <p className="mt-2 truncate text-sm text-muted">{m.storyTitle}</p>
-          </li>
-        ))}
-      </ul>
+      {list.length >= 6 && (
+        <label className="mb-6 block max-w-sm">
+          <span className="sr-only">Filter moments</span>
+          <input
+            type="search"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Filter by character, story or line…"
+            className="field text-sm"
+          />
+        </label>
+      )}
+      {visible.length === 0 ? (
+        <p className="py-8 text-sm text-muted">No moments match “{query.trim()}”.</p>
+      ) : (
+        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {visible.map((m) => (
+            <li key={m.id}>
+              <button
+                type="button"
+                className="block w-full rounded-xl text-left transition-transform duration-200 hover:-translate-y-0.5 focus-visible:ring-2 focus-visible:ring-accent"
+                onClick={() => setOpen(m)}
+                aria-label={`Open the moment: ${m.text}`}
+              >
+                <MomentCard moment={m} />
+              </button>
+              <p className="mt-2 truncate text-sm text-muted">{m.storyTitle}</p>
+            </li>
+          ))}
+        </ul>
+      )}
       {open && (
         <MomentDialog
           moment={open}

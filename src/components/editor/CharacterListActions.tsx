@@ -28,8 +28,8 @@ export function CharacterListActions() {
           }}
         >
           <label className="min-w-0 flex-1">
-            <span className="sr-only">New bot name</span>
-            <input className="field" placeholder="New bot name" value={name} onChange={(e) => setName(e.target.value)} maxLength={80} />
+            <span className="sr-only">New character name</span>
+            <input className="field" placeholder="New character name" value={name} onChange={(e) => setName(e.target.value)} maxLength={80} />
           </label>
           <Button type="submit" variant="primary" disabled={pending || !name.trim()}>
             Create
@@ -37,7 +37,7 @@ export function CharacterListActions() {
         </form>
         <label
           className="btn btn-quiet cursor-pointer self-start"
-          title="A bot exported from this app, or a character card (PNG or JSON) from SillyTavern, JanitorAI exporters, Chub and similar sites"
+          title="A character exported from this app, or a character card (PNG or JSON) from SillyTavern, JanitorAI exporters, Chub and similar sites"
         >
           Import…
           <input
@@ -58,8 +58,8 @@ export function CharacterListActions() {
         </label>
       </div>
       <p className="mt-2 text-sm text-muted">
-        Import takes a bot exported from this app, or a character card (PNG or JSON) from SillyTavern, Chub or a JanitorAI
-        exporter. Cards bring their text and lorebook; add sprites afterwards.
+        Import takes a character exported from this app, or a character card (PNG or JSON) from SillyTavern, Chub or a JanitorAI
+        exporter. Cards bring their text and lorebook; add ascensions afterwards.
       </p>
       <ErrorText error={error} />
     </div>

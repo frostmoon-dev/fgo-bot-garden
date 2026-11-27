@@ -199,12 +199,16 @@ function Stage() {
     if (effect === "hit") sceneRef.current?.animate([0, 0.8, -0.6, 0.2, 0].map((x) => ({ translate: `${x}% 0` })), { duration: 300, easing: "ease-out" });
   }, [effect, effectKey]);
 
+  const msgBeats = shownBeat ? beats.filter((b) => b.messageId === shownBeat.messageId) : [];
+  const msgPos = shownBeat ? msgBeats.findIndex((b) => b.key === shownBeat.key) : -1;
+  const beatProgress = msgPos >= 0 && msgBeats.length > 1 ? { index: msgPos + 1, total: msgBeats.length } : null;
+
   return (
     // With FGO frames the frame letterboxes the stage to 16:9, as in the game (see .vn-frame).
     <div className="vn-frame">
     <div
       ref={stageRef}
-      className="stage relative h-dvh w-full select-none overflow-hidden bg-black"
+      className="stage relative h-dvh w-full select-none overflow-hidden bg-canvas"
       style={{
         fontSize: `${16 * s.settings.uiScale}px`,
         ["--ui-scale" as string]: s.settings.uiScale,
@@ -269,6 +273,9 @@ function Stage() {
                 waiting={waiting}
                 pending={pending}
                 done={typedDone && !inputOpen}
+                progress={beatProgress}
+                canBack={s.cursor > 0 && !s.streaming}
+                onBack={() => s.stepBack()}
                 onLog={() => s.setPanel("log")}
               />
             )}

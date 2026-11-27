@@ -101,16 +101,16 @@ export function SavePanel() {
                   </p>
                 )}
               </div>
-              <div className="flex gap-1 text-sm">
-                <button type="button" disabled={busy !== null || streaming} className="min-h-10 rounded-lg px-3 hover:bg-raised disabled:opacity-40" onClick={() => save(slot)}>
+              <div className="flex shrink-0 gap-1">
+                <button type="button" disabled={busy !== null || streaming} className="btn btn-quiet px-3" onClick={() => save(slot)}>
                   Save
                 </button>
                 {s && (
                   <>
-                    <button type="button" disabled={busy !== null || streaming} className="min-h-10 rounded-lg bg-accent px-3 font-semibold text-on-accent disabled:opacity-40" onClick={() => load(slot)}>
+                    <button type="button" disabled={busy !== null || streaming} className="btn btn-outline px-3" onClick={() => load(slot)}>
                       Load
                     </button>
-                    <button type="button" disabled={busy !== null} aria-label={`Delete slot ${slot}`} className="min-h-10 rounded-lg px-3 text-danger hover:bg-danger/10" onClick={() => remove(slot)}>
+                    <button type="button" disabled={busy !== null} aria-label={`Delete slot ${slot}`} className="btn btn-danger px-3" onClick={() => remove(slot)}>
                       Delete
                     </button>
                   </>

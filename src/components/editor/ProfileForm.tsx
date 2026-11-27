@@ -72,11 +72,13 @@ function toInput(c: CharacterView): CharacterProfileInput {
 export function ProfileForm({ character, backgrounds }: { character: CharacterView; backgrounds: BackgroundView[] }) {
   const [form, setForm] = useState(() => toInput(character));
   const [aliases, setAliases] = useState(character.aliases.join(", "));
+  const [dirty, setDirty] = useState(false);
   const [saved, setSaved] = useState(false);
   const { pending, error, run } = useAsync();
 
   const set = <K extends keyof CharacterProfileInput>(key: K, value: CharacterProfileInput[K]) => {
     setSaved(false);
+    setDirty(true);
     setForm((f) => ({ ...f, [key]: value }));
   };
 
@@ -84,6 +86,7 @@ export function ProfileForm({ character, backgrounds }: { character: CharacterVi
     run(async () => {
       const list = aliases.split(",").map((a) => a.trim()).filter(Boolean);
       unwrap(await updateCharacterProfile(character.id, { ...form, aliases: list }));
+      setDirty(false);
       setSaved(true);
     });
   }
@@ -94,6 +97,7 @@ export function ProfileForm({ character, backgrounds }: { character: CharacterVi
     </Label>
   );
   const byKey = (...keys: (keyof CharacterProfileInput)[]) => TEXT_FIELDS.filter((f) => keys.includes(f.key)).map(field);
+  const selectedBg = backgrounds.find((b) => b.id === form.defaultBackgroundId);
 
   return (
     <div className="max-w-3xl">
@@ -112,7 +116,15 @@ export function ProfileForm({ character, backgrounds }: { character: CharacterVi
         </Label>
       </div>
       <Label title="Other names" hint="Comma separated. The AI may use these in [Name|…] tags.">
-        <TextInput value={aliases} onChange={(e) => { setSaved(false); setAliases(e.target.value); }} placeholder="BB-chan, Kouhai" />
+        <TextInput
+          value={aliases}
+          onChange={(e) => {
+            setSaved(false);
+            setDirty(true);
+            setAliases(e.target.value);
+          }}
+          placeholder="BB-chan, Kouhai"
+        />
       </Label>
       </Section>
       <Section title="Stage defaults">
@@ -146,6 +158,10 @@ export function ProfileForm({ character, backgrounds }: { character: CharacterVi
           </select>
         </Label>
       </div>
+      {selectedBg?.imageUrl && (
+        // eslint-disable-next-line @next/next/no-img-element -- user-supplied URLs
+        <img src={selectedBg.imageUrl} alt={selectedBg.label || selectedBg.key} className="aspect-video w-48 rounded-lg border border-line object-cover" />
+      )}
       <Label title="Motion" hint={`${MOTION_STYLES[form.motion].hint} An ascension can use its own.`}>
         <select className="field" value={form.motion} onChange={(e) => set("motion", e.target.value as MotionStyle)}>
           {Object.entries(MOTION_STYLES).map(([id, m]) => (
@@ -163,11 +179,12 @@ export function ProfileForm({ character, backgrounds }: { character: CharacterVi
       <Section title="Writing samples" hint="Written in the tag format. They teach the model the voice.">
         {byKey("greeting", "exampleDialogues")}
       </Section>
-      <div className="sticky bottom-[calc(3.5rem+env(safe-area-inset-bottom))] z-10 lg:bottom-0 mt-10 flex items-center gap-4 border-t border-line bg-canvas py-4">
+      <div className="sticky bottom-[calc(3.5rem+env(safe-area-inset-bottom))] z-10 mt-10 flex flex-wrap items-center gap-4 border-t border-line bg-canvas py-4 lg:bottom-0">
         <Button variant="primary" onClick={save} disabled={pending}>
           {pending ? "Saving…" : "Save profile"}
         </Button>
-        {saved && <span className="text-sm text-muted">Saved</span>}
+        {dirty && !pending && <span className="text-sm text-accent">Unsaved changes</span>}
+        {saved && !dirty && <span className="text-sm text-muted">Saved</span>}
         <ErrorText error={error} />
       </div>
     </div>

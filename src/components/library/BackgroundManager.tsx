@@ -112,56 +112,90 @@ function BackgroundForm({ initial, id, onDone }: { initial: BackgroundInput; id:
 
 export function BackgroundManager({ backgrounds }: { backgrounds: BackgroundView[] }) {
   const [editing, setEditing] = useState<string | "new" | null>(null);
+  const [query, setQuery] = useState("");
   const { pending, error, run } = useAsync();
+
+  const q = query.trim().toLowerCase();
+  const visible = q
+    ? backgrounds.filter((b) => `${b.label} ${b.key} ${b.description}`.toLowerCase().includes(q))
+    : backgrounds;
 
   return (
     <div className="space-y-8">
       {editing === "new" ? (
         <BackgroundForm initial={EMPTY} id={null} onDone={() => setEditing(null)} />
       ) : (
-        <Button variant="primary" onClick={() => setEditing("new")}>
-          Add background
-        </Button>
+        <div className="flex flex-wrap items-center gap-3">
+          <Button variant="primary" onClick={() => setEditing("new")}>
+            Add background
+          </Button>
+          {backgrounds.length >= 6 && (
+            <label className="min-w-0 flex-1 sm:max-w-xs">
+              <span className="sr-only">Filter backgrounds</span>
+              <input
+                type="search"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder="Filter backgrounds…"
+                className="field text-sm"
+              />
+            </label>
+          )}
+        </div>
       )}
       <ErrorText error={error} />
-      <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-        {backgrounds.map((b) =>
-          editing === b.id ? (
-            <li key={b.id} className="sm:col-span-2 lg:col-span-3">
-              <BackgroundForm initial={b} id={b.id} onDone={() => setEditing(null)} />
-            </li>
-          ) : (
-            <li key={b.id} className="card overflow-hidden">
-              {/* eslint-disable-next-line @next/next/no-img-element -- user-supplied URLs */}
-              <img src={b.imageUrl} alt="" className="aspect-video w-full object-cover" />
-              <div className="p-4">
-                <p className="font-title text-xl font-semibold leading-tight">{b.label || b.key}</p>
-                <p className="mt-0.5 font-mono text-sm text-muted">{b.key}</p>
-                <p className="mt-2 line-clamp-2 text-sm text-muted">{b.description}</p>
-                {b.musicUrl && <p className="mt-1 text-sm text-muted">♪ Has music</p>}
-                <div className="mt-4 flex gap-2">
-                  <Button onClick={() => setEditing(b.id)}>Edit</Button>
-                  <Button
-                    variant="danger"
-                    disabled={pending}
-                    onClick={async () => {
-                      const ok = await askConfirm({
-                        title: "Delete background?",
-                        body: `"${b.label || b.key}" will be removed from your backgrounds. This cannot be undone.`,
-                        confirmLabel: "Delete background",
-                        danger: true,
-                      });
-                      if (ok) run(async () => unwrap(await deleteBackground(b.id)));
-                    }}
-                  >
-                    Delete
-                  </Button>
+      {backgrounds.length === 0 && editing !== "new" ? (
+        <div className="card px-6 py-12 text-center">
+          <p className="font-medium">No backgrounds yet</p>
+          <p className="mx-auto mt-1 max-w-md text-sm text-muted">
+            Add rooms, streets or battlefields with short descriptions. The AI switches scenes automatically as stories move.
+          </p>
+          <Button variant="secondary" className="mt-6" onClick={() => setEditing("new")}>
+            Add your first background
+          </Button>
+        </div>
+      ) : visible.length === 0 && editing !== "new" ? (
+        <p className="py-6 text-sm text-muted">No backgrounds match “{query.trim()}”.</p>
+      ) : (
+        <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          {visible.map((b) =>
+            editing === b.id ? (
+              <li key={b.id} className="sm:col-span-2 lg:col-span-3">
+                <BackgroundForm initial={b} id={b.id} onDone={() => setEditing(null)} />
+              </li>
+            ) : (
+              <li key={b.id} className="card overflow-hidden">
+                {/* eslint-disable-next-line @next/next/no-img-element -- user-supplied URLs */}
+                <img src={b.imageUrl} alt="" className="aspect-video w-full object-cover" />
+                <div className="p-4">
+                  <p className="font-title text-xl font-semibold leading-tight">{b.label || b.key}</p>
+                  <p className="mt-0.5 font-mono text-sm text-muted">{b.key}</p>
+                  <p className="mt-2 line-clamp-2 text-sm text-muted">{b.description}</p>
+                  {b.musicUrl && <p className="mt-1 text-sm text-muted">♪ Has music</p>}
+                  <div className="mt-4 flex gap-2">
+                    <Button onClick={() => setEditing(b.id)}>Edit</Button>
+                    <Button
+                      variant="danger"
+                      disabled={pending}
+                      onClick={async () => {
+                        const ok = await askConfirm({
+                          title: "Delete background?",
+                          body: `"${b.label || b.key}" will be removed from your backgrounds. This cannot be undone.`,
+                          confirmLabel: "Delete background",
+                          danger: true,
+                        });
+                        if (ok) run(async () => unwrap(await deleteBackground(b.id)));
+                      }}
+                    >
+                      Delete
+                    </Button>
+                  </div>
                 </div>
-              </div>
-            </li>
-          ),
-        )}
-      </ul>
+              </li>
+            ),
+          )}
+        </ul>
+      )}
     </div>
   );
 }

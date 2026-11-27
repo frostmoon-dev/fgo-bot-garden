@@ -125,7 +125,7 @@ function MemoryField(props: {
       <div className="mt-2 flex items-center gap-3">
         <button
           type="button"
-          className="min-h-10 rounded-lg border border-line bg-raised px-4 text-sm disabled:opacity-40"
+          className="btn btn-outline"
           disabled={draft === props.value}
           onClick={() => props.onSave(draft.trim())}
         >
@@ -168,13 +168,20 @@ function NewStory() {
         type="button"
         disabled={busy || streaming}
         onClick={() => void start()}
-        className="min-h-10 rounded-lg border border-line bg-raised px-4 text-sm hover:border-muted disabled:opacity-40"
+        className="btn btn-outline"
       >
         {busy ? <span className="shimmer">Starting…</span> : "Start a new story"}
       </button>
     </section>
   );
 }
+
+const MENU_TABS = [
+  ["actions", "Actions"],
+  ["story", "Story"],
+  ["setup", "Setup"],
+] as const;
+type MenuTab = (typeof MENU_TABS)[number][0];
 
 export function MenuPanel() {
   const session = usePlay((s) => s.session);
@@ -187,167 +194,196 @@ export function MenuPanel() {
   const keepMoment = usePlay((s) => s.keepMoment);
   const beats = usePlay((s) => s.scene.beats);
   const [title, setTitle] = useState(session.title);
+  const [tab, setTab] = useState<MenuTab>("actions");
 
   return (
     <PanelShell title="Menu">
-      <div className="divide-y divide-line [&>section]:py-6 [&>section:first-child]:pt-2">
-        {/* The story screen's other controls. With FGO frames the top bar shows only Auto, Skip and Menu. */}
-        <section className="flex flex-wrap gap-2">
-          <button type="button" className="btn btn-outline" onClick={() => setPanel("next")}>
-            Next scene
-          </button>
-          <button type="button" className="btn btn-outline" onClick={() => setPanel("scene")}>
-            Scene
-          </button>
-          <button type="button" className="btn btn-outline" onClick={() => setPanel("log")}>
-            Log
-          </button>
-          <button type="button" className="btn btn-outline" onClick={() => setPanel("saves")}>
-            Save or load
-          </button>
+      <div role="tablist" aria-label="Menu sections" className="mb-4 flex gap-2 border-b border-line">
+        {MENU_TABS.map(([id, label]) => (
           <button
+            key={id}
             type="button"
-            className="btn btn-outline"
-            onClick={() => {
-              setPanel(null);
-              setHideUi(true);
-            }}
+            role="tab"
+            aria-selected={tab === id}
+            onClick={() => setTab(id)}
+            className={`-mb-px min-h-11 shrink-0 whitespace-nowrap border-b-2 px-3 text-sm ${
+              tab === id ? "border-accent font-medium text-ink" : "border-transparent text-muted hover:text-ink"
+            }`}
           >
-            Hide the interface
+            {label}
           </button>
-          <button type="button" className="btn btn-outline" onClick={() => setPanel("help")}>
-            Controls
-          </button>
-          <button
-            type="button"
-            className="btn btn-outline"
-            title="Keep the line on screen as a card on the Moments page (K)"
-            onClick={() => {
-              setPanel(null);
-              void keepMoment();
-            }}
-          >
-            Keep this moment
-          </button>
-          <button type="button" className="btn btn-outline" aria-pressed={!musicMuted} onClick={toggleMusic} title="V">
-            {musicMuted ? "Music on" : "Music off"}
-          </button>
-        </section>
+        ))}
+      </div>
 
-        <AscensionPicker />
-
-        <NewStory />
-
-        <MemoryField
-          key={`memory:${session.memory}`}
-          title="Story memory"
-          hint="Your own notes, sent with every message and never summarized away. Keep them short: facts, not scenes."
-          placeholder={"BB knows Senpai hates coffee.\nThey promised to watch the sunrise together."}
-          value={session.memory}
-          maxLength={4000}
-          onSave={(memory) => patchSession({ memory })}
-        />
-
-        {session.mode === "narrative" && (
-          <section>
-            <h3 className="font-title text-xl font-semibold">Cast</h3>
-            <p className="mb-2 mt-1 text-sm text-muted">Characters the AI may bring on stage. Their definitions are sent with every message.</p>
-            <CastManager />
-          </section>
-        )}
-
-        <section>
-          <h3 className="mb-3 font-title text-xl font-semibold">Title</h3>
-          <div className="flex gap-2">
-            <input className="field" value={title} onChange={(e) => setTitle(e.target.value)} maxLength={120} />
+      {tab === "actions" && (
+        <div className="divide-y divide-line [&>section]:py-6 [&>section:first-child]:pt-2">
+          {/* The story screen's other controls. With FGO frames the top bar shows only Auto, Skip and Menu. */}
+          <section className="flex flex-wrap gap-2">
+            <button type="button" className="btn btn-outline" onClick={() => setPanel("next")}>
+              Next scene
+            </button>
+            <button type="button" className="btn btn-outline" onClick={() => setPanel("scene")}>
+              Scene
+            </button>
+            <button type="button" className="btn btn-outline" onClick={() => setPanel("log")}>
+              Log
+            </button>
+            <button type="button" className="btn btn-outline" onClick={() => setPanel("saves")}>
+              Save or load
+            </button>
             <button
               type="button"
-              className="min-h-10 rounded-lg border border-line bg-raised px-4 text-sm disabled:opacity-40"
-              disabled={!title.trim() || title === session.title}
-              onClick={() => patchSession({ title: title.trim() })}
+              className="btn btn-outline"
+              onClick={() => {
+                setPanel(null);
+                setHideUi(true);
+              }}
             >
-              Rename
+              Hide the interface
             </button>
-          </div>
-        </section>
+            <button type="button" className="btn btn-outline" onClick={() => setPanel("help")}>
+              Controls
+            </button>
+            <button
+              type="button"
+              className="btn btn-outline"
+              title="Keep the line on screen as a card on the Moments page (K)"
+              onClick={() => {
+                setPanel(null);
+                void keepMoment();
+              }}
+            >
+              Keep this moment
+            </button>
+            <button type="button" className="btn btn-outline" aria-pressed={!musicMuted} onClick={toggleMusic} title="V">
+              {musicMuted ? "Music on" : "Music off"}
+            </button>
+          </section>
 
-        <section>
-          <h3 className="font-title text-xl font-semibold">Keep a copy</h3>
-          <p className="mb-3 mt-1 text-sm text-muted">The whole story as a plain text file, to reread or keep: names, narration and places, without the AI&apos;s tags.</p>
-          <button
-            type="button"
-            className="btn btn-outline"
-            onClick={() => {
-              const name = (key: string) => {
-                const b = backgrounds.find((x) => x.key === key);
-                return b?.label || b?.key || key;
-              };
-              const blob = new Blob([storyText(session.title, beats, name)], { type: "text/plain;charset=utf-8" });
-              const a = document.createElement("a");
-              a.href = URL.createObjectURL(blob);
-              a.download = storyFileName(session.title);
-              a.click();
-              setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-            }}
-          >
-            Download the story
-          </button>
-        </section>
+          <AscensionPicker />
 
-        <section>
-          <h3 className="mb-3 font-title text-xl font-semibold">Mode</h3>
-          <div className="grid grid-cols-2 gap-2">
-            {(
-              [
-                ["narrative", "Narrative", "Narration, scene changes, several characters."],
-                ["dialogue", "Dialogue", "Only the main character talks. No narration."],
-              ] as [Mode, string, string][]
-            ).map(([mode, label, hint]) => (
+          <NewStory />
+        </div>
+      )}
+
+      {tab === "story" && (
+        <div className="divide-y divide-line [&>section]:py-6 [&>section:first-child]:pt-2">
+          <MemoryField
+            key={`memory:${session.memory}`}
+            title="Story memory"
+            hint="Your own notes, sent with every message and never summarized away. Keep them short: facts, not scenes."
+            placeholder={"BB knows Senpai hates coffee.\nThey promised to watch the sunrise together."}
+            value={session.memory}
+            maxLength={4000}
+            onSave={(memory) => patchSession({ memory })}
+          />
+
+          <MemoryField
+            key={`summary:${session.summary}`}
+            title="Story so far"
+            hint="Written automatically when the story gets long, to save tokens. You can correct it."
+            placeholder="Nothing summarized yet."
+            value={session.summary}
+            maxLength={8000}
+            onSave={(summary) => patchSession({ summary })}
+          />
+
+          <section>
+            <h3 className="font-title text-xl font-semibold">Keep a copy</h3>
+            <p className="mb-3 mt-1 text-sm text-muted">The whole story as a plain text file, to reread or keep: names, narration and places, without the AI&apos;s tags.</p>
+            <button
+              type="button"
+              className="btn btn-outline"
+              onClick={() => {
+                const name = (key: string) => {
+                  const b = backgrounds.find((x) => x.key === key);
+                  return b?.label || b?.key || key;
+                };
+                const blob = new Blob([storyText(session.title, beats, name)], { type: "text/plain;charset=utf-8" });
+                const a = document.createElement("a");
+                a.href = URL.createObjectURL(blob);
+                a.download = storyFileName(session.title);
+                a.click();
+                setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+              }}
+            >
+              Download the story
+            </button>
+          </section>
+        </div>
+      )}
+
+      {tab === "setup" && (
+        <div className="divide-y divide-line [&>section]:py-6 [&>section:first-child]:pt-2">
+          <section>
+            <h3 className="mb-3 font-title text-xl font-semibold">Title</h3>
+            <div className="flex gap-2">
+              <input className="field" value={title} onChange={(e) => setTitle(e.target.value)} maxLength={120} />
               <button
-                key={mode}
                 type="button"
-                onClick={() => patchSession({ mode })}
-                className={`rounded-xl border p-4 text-left ${session.mode === mode ? "border-accent bg-accent-soft" : "border-line hover:border-muted"}`}
+                className="btn btn-outline shrink-0"
+                disabled={!title.trim() || title === session.title}
+                onClick={() => patchSession({ title: title.trim() })}
               >
-                <span className="block font-medium">{label}</span>
-                <span className="mt-1 block text-sm text-muted">{hint}</span>
+                Rename
               </button>
-            ))}
-          </div>
-        </section>
+            </div>
+          </section>
 
-        <section>
-          <h3 className="mb-3 font-title text-xl font-semibold">Starting background</h3>
-          <select
-            className="field"
-            value={session.backgroundId ?? ""}
-            onChange={(e) => patchSession({ backgroundId: e.target.value || null })}
-          >
-            <option value="">Character default</option>
-            {backgrounds.map((b) => (
-              <option key={b.id} value={b.id}>
-                {b.label || b.key}
-              </option>
-            ))}
-          </select>
-        </section>
+          {session.mode === "narrative" && (
+            <section>
+              <h3 className="font-title text-xl font-semibold">Cast</h3>
+              <p className="mb-2 mt-1 text-sm text-muted">Characters the AI may bring on stage. Their definitions are sent with every message.</p>
+              <CastManager />
+            </section>
+          )}
 
-        <MemoryField
-          key={`summary:${session.summary}`}
-          title="Story so far"
-          hint="Written automatically when the story gets long, to save tokens. You can correct it."
-          placeholder="Nothing summarized yet."
-          value={session.summary}
-          maxLength={8000}
-          onSave={(summary) => patchSession({ summary })}
-        />
+          <section>
+            <h3 className="mb-3 font-title text-xl font-semibold">Mode</h3>
+            <div className="grid grid-cols-2 gap-2">
+              {(
+                [
+                  ["narrative", "Narrative", "Narration, scene changes, several characters."],
+                  ["dialogue", "Dialogue", "Only the main character talks. No narration."],
+                ] as [Mode, string, string][]
+              ).map(([mode, label, hint]) => (
+                <button
+                  key={mode}
+                  type="button"
+                  aria-pressed={session.mode === mode}
+                  onClick={() => patchSession({ mode })}
+                  className={`rounded-xl border p-4 text-left ${session.mode === mode ? "border-accent bg-accent-soft" : "border-line hover:border-muted"}`}
+                >
+                  <span className="block font-medium">{label}</span>
+                  <span className="mt-1 block text-sm text-muted">{hint}</span>
+                </button>
+              ))}
+            </div>
+          </section>
 
-        <section className="flex flex-wrap gap-x-6 gap-y-2 text-sm">
-          <Link href={`/characters/${session.mainCharacterId}`} className="inline-flex min-h-10 items-center underline underline-offset-4">
-            Edit the main character
-          </Link>
-        </section>
-      </div>
+          <section>
+            <h3 className="mb-3 font-title text-xl font-semibold">Starting background</h3>
+            <select
+              className="field"
+              value={session.backgroundId ?? ""}
+              onChange={(e) => patchSession({ backgroundId: e.target.value || null })}
+            >
+              <option value="">Character default</option>
+              {backgrounds.map((b) => (
+                <option key={b.id} value={b.id}>
+                  {b.label || b.key}
+                </option>
+              ))}
+            </select>
+          </section>
+
+          <section className="flex flex-wrap gap-x-6 gap-y-2 text-sm">
+            <Link href={`/characters/${session.mainCharacterId}`} className="inline-flex min-h-10 items-center underline underline-offset-4">
+              Edit the main character
+            </Link>
+          </section>
+        </div>
+      )}
     </PanelShell>
   );
 }

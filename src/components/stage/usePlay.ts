@@ -75,6 +75,7 @@ interface PlayState extends PlayData {
   choicesBusy: boolean;
 
   advance: () => void;
+  stepBack: () => void;
   setTyped: (n: number) => void;
   // direction: the user's note for this reply only, from outside the story (never saved).
   send: (text: string, direction?: string) => Promise<void>;
@@ -284,6 +285,14 @@ export function createPlayStore(data: PlayData): PlayStore {
       if (cursor >= beats.length) return;
       if (typed < beats[cursor].text.length) return set({ typed: beats[cursor].text.length });
       if (cursor < beats.length - 1 || streaming) set({ cursor: cursor + 1, typed: 0 });
+    },
+
+    stepBack: () => {
+      const { scene, cursor } = get();
+      const beats = scene.stageBeats;
+      if (cursor <= 0 || beats.length === 0) return;
+      const prev = Math.min(cursor - 1, beats.length - 1);
+      set({ cursor: prev, typed: beats[prev].text.length, auto: false, skip: false });
     },
 
     setTyped: (n) => set({ typed: n }),

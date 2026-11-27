@@ -39,7 +39,7 @@ function MessageBlock({ message, seen, focused = false }: { message: MessageView
           >
             Save
           </button>
-          <button type="button" className="min-h-10 rounded-lg px-4 text-sm text-muted hover:bg-raised" onClick={() => setEditing(false)}>
+          <button type="button" className="btn btn-quiet" onClick={() => setEditing(false)}>
             Cancel
           </button>
         </div>
@@ -141,13 +141,30 @@ function MessageBlock({ message, seen, focused = false }: { message: MessageView
 
 export function BacklogPanel() {
   const allMessages = usePlay((s) => s.messages);
+  const allBeats = usePlay((s) => s.scene.beats);
   const stageBeats = usePlay((s) => s.scene.stageBeats);
   const readUpTo = usePlay((s) => s.readUpTo);
+  const [query, setQuery] = useState("");
+  const [pinnedOnly, setPinnedOnly] = useState(false);
+
   // Lines up to the furthest one read, and the messages they belong to. Messages after that aren't shown yet.
   const read = stageBeats.slice(0, readUpTo + 1);
   const seen = readUpTo >= stageBeats.length - 1 ? null : new Set(read.map((b) => b.key));
   const lastRead = allMessages.findIndex((m) => m.id === read.at(-1)?.messageId);
   const messages = seen && lastRead >= 0 ? allMessages.slice(0, lastRead + 1) : allMessages;
+  const pinnedCount = messages.filter((m) => m.pinned).length;
+  const q = query.trim().toLowerCase();
+  const visible = messages.filter((m) => {
+    if (pinnedOnly && !m.pinned) return false;
+    if (!q) return true;
+    const text = allBeats
+      .filter((b) => b.messageId === m.id && (!seen || seen.has(b.key)))
+      .map((b) => `${b.speakerName ?? ""} ${b.text}`)
+      .join(" ")
+      .toLowerCase();
+    return text.includes(q);
+  });
+
   const endRef = useRef<HTMLDivElement>(null);
   // Braces matter: newer browsers return a Promise from scrollIntoView, and an effect may only return a cleanup.
   const focusMessageId = usePlay((s) => s.focusMessageId);
@@ -156,11 +173,39 @@ export function BacklogPanel() {
     const target = focusMessageId ? document.querySelector(`[data-message-id="${CSS.escape(focusMessageId)}"]`) : null;
     (target ?? endRef.current)?.scrollIntoView({ block: target ? "start" : "end" });
   }, [focusMessageId]);
+
   return (
-    <PanelShell title="Backlog">
+    <PanelShell title="Log">
+      {messages.length > 0 && (
+        <div className="mb-4 flex flex-wrap items-center gap-2 border-b border-line pb-4">
+          <label className="min-w-0 flex-1">
+            <span className="sr-only">Filter this log</span>
+            <input
+              type="search"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Filter lines in this story…"
+              className="field text-sm"
+            />
+          </label>
+          {pinnedCount > 0 && (
+            <button
+              type="button"
+              aria-pressed={pinnedOnly}
+              onClick={() => setPinnedOnly((p) => !p)}
+              className={`btn shrink-0 ${pinnedOnly ? "btn-outline border-accent bg-accent-soft" : "btn-quiet"}`}
+            >
+              Pinned ({pinnedCount})
+            </button>
+          )}
+        </div>
+      )}
       <div>
         {messages.length === 0 && <p className="text-sm text-muted">Nothing yet.</p>}
-        {messages.map((m) => (
+        {messages.length > 0 && visible.length === 0 && (
+          <p className="py-6 text-center text-sm text-muted">No lines match that filter.</p>
+        )}
+        {visible.map((m) => (
           <MessageBlock key={m.id} message={m} seen={seen} focused={m.id === focusMessageId} />
         ))}
         <div ref={endRef} />

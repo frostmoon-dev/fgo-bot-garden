@@ -44,7 +44,7 @@ export function ScenePanel() {
         </button>
         <button
           type="button"
-          className="min-h-10 rounded-lg border border-line bg-raised px-4 text-sm disabled:opacity-40"
+          className="btn btn-outline"
           disabled={busy}
           onClick={() => void refreshScene()}
         >

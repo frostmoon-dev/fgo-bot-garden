@@ -22,6 +22,14 @@ export function ReplyBar({ userName }: { userName: string }) {
     if (window.matchMedia("(pointer: fine)").matches) ref.current?.focus();
   }, []);
 
+  // Grow the reply box smoothly up to max-h-40 as the user writes multiple lines.
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    el.style.height = "auto";
+    el.style.height = `${Math.min(el.scrollHeight, 160)}px`;
+  }, [text]);
+
   function submit() {
     setText("");
     setDirection("");
@@ -29,14 +37,17 @@ export function ReplyBar({ userName }: { userName: string }) {
     void send(text, direction.trim() || undefined);
   }
 
-  // Ctrl+I: the selection (or a new empty action) becomes *an action*.
+  // Ctrl+I (or the *Action* button): the selection (or a new empty action) becomes *an action*.
   function markAction(el: HTMLTextAreaElement) {
     const { selectionStart: a, selectionEnd: b } = el;
     const picked = text.slice(a, b);
     const wrapped = picked.trim() ? asAction(picked) : "**";
     setText(text.slice(0, a) + wrapped + text.slice(b));
     const caret = picked.trim() ? a + wrapped.length : a + 1;
-    requestAnimationFrame(() => el.setSelectionRange(caret, caret));
+    requestAnimationFrame(() => {
+      el.focus();
+      el.setSelectionRange(caret, caret);
+    });
   }
 
   return (
@@ -91,7 +102,7 @@ export function ReplyBar({ userName }: { userName: string }) {
               markAction(e.currentTarget);
             }
           }}
-          placeholder={`What does ${userName} say or do?`}
+          placeholder={`What does ${userName} say or *do*?`}
           enterKeyHint="send"
           autoCapitalize="sentences"
           autoCorrect="on"
@@ -102,13 +113,22 @@ export function ReplyBar({ userName }: { userName: string }) {
       </label>
       <button
         type="button"
+        onMouseDown={(e) => e.preventDefault()}
+        onClick={() => ref.current && markAction(ref.current)}
+        title="Wrap selection in *asterisks* as an action (Ctrl+I)"
+        className="btn btn-quiet shrink-0 px-2.5 sm:px-3"
+      >
+        *Action*
+      </button>
+      <button
+        type="button"
         onClick={() => {
           if (directing) setDirection("");
           setDirecting(!directing);
         }}
         aria-pressed={directing}
         title="Add a direction for the next reply: not part of the story, not saved"
-        className="btn btn-quiet shrink-0"
+        className="btn btn-quiet shrink-0 px-2.5 sm:px-3"
       >
         {directing ? "No direction" : "Direct"}
       </button>
@@ -117,13 +137,13 @@ export function ReplyBar({ userName }: { userName: string }) {
         onClick={() => void suggestChoices()}
         disabled={choicesBusy || hasChoices}
         title="Suggest three things you could do next"
-        className="btn btn-outline shrink-0"
+        className="btn btn-outline shrink-0 px-3 sm:px-4"
       >
         {choicesBusy ? <span className="shimmer">Thinking…</span> : "Choices"}
       </button>
       <button
         type="submit"
-        className="btn btn-primary ml-auto shrink-0 px-5 sm:ml-0"
+        className="btn btn-primary ml-auto shrink-0 px-4 sm:ml-0 sm:px-5"
         title={text.trim() ? "Send (Enter)" : "Let the story continue without you"}
       >
         {text.trim() ? "Send" : "Continue"}

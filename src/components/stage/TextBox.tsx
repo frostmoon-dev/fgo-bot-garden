@@ -12,6 +12,10 @@ interface Props {
   // Your line is up and the reply is being written.
   pending: boolean;
   done: boolean;
+  // Progress within the current message (shown quietly when a reply has several lines).
+  progress?: { index: number; total: number } | null;
+  canBack?: boolean;
+  onBack?: () => void;
   // Opens the Log from the window's LOG tab (shown with FGO frames).
   onLog?: () => void;
 }
@@ -41,7 +45,7 @@ function SlowNote() {
   );
 }
 
-export function TextBox({ beat, typed, color, waiting, pending, done, onLog }: Props) {
+export function TextBox({ beat, typed, color, waiting, pending, done, progress, canBack, onBack, onLog }: Props) {
   const name = beat?.kind === "dialogue" || beat?.kind === "user" ? beat.speakerName : null;
   const text = beat ? beat.text.slice(0, Math.floor(typed)) : "";
   const narration = beat?.kind === "narration";
@@ -59,7 +63,7 @@ export function TextBox({ beat, typed, color, waiting, pending, done, onLog }: P
           {name}
         </div>
       )}
-      <div className="vn-box vn-text min-h-[7.5em] px-6 pb-7 pt-7 text-[1.1em] leading-[1.7] sm:px-8" aria-live="polite">
+      <div className="vn-box vn-text min-h-[7.5em] px-6 pb-11 pt-7 text-[1.1em] leading-[1.7] sm:px-8" aria-live="polite">
         {waiting ? (
           <p className="pt-1 text-muted">
             <Dots />
@@ -86,6 +90,29 @@ export function TextBox({ beat, typed, color, waiting, pending, done, onLog }: P
             <span aria-hidden className="vn-log-arch" />
             LOG
           </button>
+        )}
+        {!waiting && (canBack || (progress && progress.total > 1)) && (
+          <div
+            className="absolute bottom-0.5 left-2 flex items-center gap-1 text-xs tabular-nums text-muted sm:left-4"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {canBack && onBack && (
+              <button
+                type="button"
+                onClick={onBack}
+                title="Previous line (←)"
+                aria-label="Previous line"
+                className="inline-flex min-h-10 min-w-10 items-center justify-center rounded-lg text-sm text-muted transition-colors hover:bg-raised hover:text-ink"
+              >
+                ‹
+              </button>
+            )}
+            {progress && progress.total > 1 && (
+              <span aria-label={`Line ${progress.index} of ${progress.total}`} className="px-1 opacity-75">
+                {progress.index}/{progress.total}
+              </span>
+            )}
+          </div>
         )}
         {done && !waiting && !pending && <span aria-hidden className="vn-next pulse-dot absolute bottom-3 right-5 text-xs text-muted" />}
       </div>

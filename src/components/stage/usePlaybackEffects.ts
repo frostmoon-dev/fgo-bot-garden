@@ -5,7 +5,8 @@ import { usePlay, usePlayApi } from "./usePlay";
 
 // Keyboard shortcuts, listed in the Controls panel (press ?).
 export const SHORTCUTS: [string, string][] = [
-  ["Click, Space, Enter", "Next line"],
+  ["Click, Space, Enter, →", "Next line"],
+  ["← or Backspace", "Previous line"],
   ["A", "Auto on/off"],
   ["S", "Skip on/off"],
   ["H", "Hide the interface to see the scene"],
@@ -92,10 +93,15 @@ export function usePlaybackEffects() {
         e.preventDefault();
         return s.setHideUi(false);
       }
-      if (e.key === " " || e.key === "Enter") {
+      if (e.key === " " || e.key === "Enter" || e.key === "ArrowRight") {
         if (el?.closest("button, a")) return;
         e.preventDefault();
         return s.advance();
+      }
+      if (e.key === "ArrowLeft" || e.key === "Backspace") {
+        if (el?.closest("button, a")) return;
+        e.preventDefault();
+        return s.stepBack();
       }
       const actions: Record<string, () => void> = {
         a: () => s.setAuto(!s.auto),

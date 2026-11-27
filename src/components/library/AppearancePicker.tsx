@@ -16,6 +16,7 @@ const SAMPLE = "Welcome back, Senpai. Il1 O0 rn m";
 export function previewAppearance(theme: string, customBg: string, font: string) {
   const root = document.documentElement;
   const colors = themeColors(theme, customBg);
+  root.dataset.theme = theme;
   root.dataset.scheme = schemeOf(colors);
   for (const [k, v] of Object.entries(themeStyle(colors))) {
     if (k.startsWith("--")) root.style.setProperty(k, v);
@@ -46,7 +47,7 @@ export function AppearancePicker({ theme, customBg, font, frameStyle, onChange }
       <fieldset>
         <legend className="text-sm font-medium">Color theme</legend>
         <p className="mt-0.5 text-sm text-muted">Soft greys instead of pure black and white, to reduce glare and eye strain.</p>
-        <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-5">
+        <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
           {Object.entries(THEMES).map(([id, t]) => (
             <label
               key={id}

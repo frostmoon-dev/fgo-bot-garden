@@ -170,7 +170,8 @@ export function HelpPanel() {
       <h3 className="mt-8 font-medium">Playing</h3>
       <ul className="mt-2 list-disc space-y-1.5 pl-5 text-sm text-muted">
         <li>
-          <span className="text-ink">Say</span> speaks your words. <span className="text-ink">Do</span> describes an action. In Say you can mix both:{" "}
+          Plain text in the reply box is what you say. Put actions in asterisks, or use{" "}
+          <span className="text-ink">*Action*</span> (<span className="font-mono">Ctrl+I</span>) — you can mix both:{" "}
           <span className="font-mono">*waves* Hello!</span>
         </li>
         <li>

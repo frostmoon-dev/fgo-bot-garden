@@ -34,7 +34,7 @@ export function CharacterEditor({
   const [tab, setTab] = useState<Tab>(initialTab ?? "Profile");
   return (
     <div>
-      <Link href="/characters" className="text-sm text-muted hover:text-ink">
+      <Link href="/characters" className="inline-flex min-h-10 items-center text-sm text-muted hover:text-ink">
         ← Characters
       </Link>
       <h1 className="page-title mt-3 flex items-center gap-3">

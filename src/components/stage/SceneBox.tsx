@@ -61,7 +61,7 @@ export function SceneBox() {
             ) : null,
           )}
           <div className="flex gap-2 pt-1">
-            <button type="button" className="min-h-8 rounded-md px-2 text-xs text-muted hover:bg-raised hover:text-ink" onClick={() => setPanel("scene")}>
+            <button type="button" className="min-h-10 rounded-md px-3 text-xs text-muted hover:bg-raised hover:text-ink" onClick={() => setPanel("scene")}>
               Edit
             </button>
             <span className="ml-auto self-center text-[0.7rem] text-muted">{busy ? "Updating…" : "Updates after each reply"}</span>

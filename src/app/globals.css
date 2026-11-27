@@ -63,6 +63,42 @@
   --fgo-lattice: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 144 144'%3E%3Cg fill='%235a8fe6' fill-opacity='.05'%3E%3Cpath d='M72 22 122 72 72 122 22 72Z'/%3E%3Cpath d='M0 -50 50 0 0 50 -50 0Z'/%3E%3Cpath d='M144 -50 194 0 144 50 94 0Z'/%3E%3Cpath d='M0 94 50 144 0 194 -50 144Z'/%3E%3Cpath d='M144 94 194 144 144 194 94 144Z'/%3E%3C/g%3E%3C/svg%3E");
 }
 
+/* AHS: Apocalypse — Outpost 3 charred volcanic ash, oxblood velvet and smoldering ember highlights. */
+:root[data-theme="apocalypse"] {
+  --navy-950: 19 12 13;
+  --navy-900: 29 18 20;
+  --navy-800: 42 25 27;
+  --navy-700: 84 36 33;
+  --navy-600: 112 48 40;
+  --navy-500: 145 64 48;
+  --sky-300: 217 128 92;
+  --sky-200: 240 184 150;
+  --edge: 218 156 132;
+  --on-navy: #f3ebe4;
+  --on-navy-2: #dfd0c6;
+  --on-navy-muted: #c8b6ac;
+  --fgo-cluster: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 160'%3E%3Cg fill='%23d97552'%3E%3Cpath fill-opacity='.18' d='M200 62 248 110 200 158 152 110Z'/%3E%3Cpath fill-opacity='.26' d='M262 30 296 64 262 98 228 64Z'/%3E%3Cpath fill-opacity='.22' d='M294 102 322 130 294 158 266 130Z'/%3E%3Cpath fill-opacity='.12' d='M126 122 152 148 126 174 100 148Z'/%3E%3C/g%3E%3C/svg%3E");
+  --fgo-lattice: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 144 144'%3E%3Cg fill='%23d97552' fill-opacity='.05'%3E%3Cpath d='M72 22 122 72 72 122 22 72Z'/%3E%3Cpath d='M0 -50 50 0 0 50 -50 0Z'/%3E%3Cpath d='M144 -50 194 0 144 50 94 0Z'/%3E%3Cpath d='M0 94 50 144 0 194 -50 144Z'/%3E%3Cpath d='M144 94 194 144 144 194 94 144Z'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+/* FGO: Baobhan Sith — Lostbelt 6 blackberry-plum velvet, moonlit porcelain and thorny rose-crimson. */
+:root[data-theme="baobhan"] {
+  --navy-950: 20 12 24;
+  --navy-900: 31 19 38;
+  --navy-800: 46 28 57;
+  --navy-700: 96 34 66;
+  --navy-600: 128 45 86;
+  --navy-500: 162 60 108;
+  --sky-300: 228 124 166;
+  --sky-200: 248 188 214;
+  --edge: 218 158 192;
+  --on-navy: #f5edf4;
+  --on-navy-2: #e2cee0;
+  --on-navy-muted: #cbb4c9;
+  --fgo-cluster: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 160'%3E%3Cg fill='%23e06f9b'%3E%3Cpath fill-opacity='.18' d='M200 62 248 110 200 158 152 110Z'/%3E%3Cpath fill-opacity='.26' d='M262 30 296 64 262 98 228 64Z'/%3E%3Cpath fill-opacity='.22' d='M294 102 322 130 294 158 266 130Z'/%3E%3Cpath fill-opacity='.12' d='M126 122 152 148 126 174 100 148Z'/%3E%3C/g%3E%3C/svg%3E");
+  --fgo-lattice: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 144 144'%3E%3Cg fill='%23e06f9b' fill-opacity='.05'%3E%3Cpath d='M72 22 122 72 72 122 22 72Z'/%3E%3Cpath d='M0 -50 50 0 0 50 -50 0Z'/%3E%3Cpath d='M144 -50 194 0 144 50 94 0Z'/%3E%3Cpath d='M0 94 50 144 0 194 -50 144Z'/%3E%3Cpath d='M144 94 194 144 144 194 94 144Z'/%3E%3C/g%3E%3C/svg%3E");
+}
+
 @theme inline {
   --color-canvas: var(--bg);
   --color-surface: var(--surface);
@@ -141,6 +177,11 @@
     padding: 0.625rem 0.875rem;
     color: var(--fg);
     transition: border-color 150ms ease;
+  }
+
+  :root[data-scheme="light"] .field {
+    background: color-mix(in oklab, var(--bg) 55%, white);
+    border-color: color-mix(in oklab, var(--fg) 18%, transparent);
   }
 
   .field::placeholder {
@@ -988,7 +1029,7 @@
   font-size: var(--fgo-text, 1.18em);
   line-height: 1.75;
   min-height: 5.2em;
-  padding: 1.05em clamp(0.75rem, 4.4cqw, 2.2em) 0.95em;
+  padding: 1.05em clamp(0.75rem, 4.4cqw, 2.2em) max(2.65rem, 1.85em);
 }
 /* The window is wide, but a line reads best at 45-80 characters. */
 .vn-text > p {
@@ -1050,7 +1091,8 @@
   display: block;
   width: 0.72em;
   height: 1.1em;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 36'%3E%3Cg fill='none' stroke='%23cfe0ff' stroke-width='2'%3E%3Cpath d='M12 2 22 13 12 24 2 13Z'/%3E%3Cpath d='M12 12 22 23 12 34 2 23Z'/%3E%3C/g%3E%3C/svg%3E") center / contain no-repeat;
+  background: rgb(var(--sky-200));
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 36'%3E%3Cg fill='none' stroke='%23000' stroke-width='2'%3E%3Cpath d='M12 2 22 13 12 24 2 13Z'/%3E%3Cpath d='M12 12 22 23 12 34 2 23Z'/%3E%3C/g%3E%3C/svg%3E") center / contain no-repeat;
 }
 
 /* Stage buttons: white outline buttons, like FGO's SKIP. Filled white while switched on. */
@@ -1205,3 +1247,23 @@
   margin-left: -1.5em;
   margin-right: 0;
 }
+
+/* Kept moments match the story screen's message window when FGO frames are on. */
+:root[data-frames="fgo"] .vn-moment-box {
+  --fg: var(--on-navy);
+  --muted: var(--on-navy-muted);
+  color: var(--fg);
+  border-color: rgb(var(--edge) / 0.45);
+  background:
+    var(--fgo-scan),
+    var(--fgo-cluster) right bottom / auto 100% no-repeat,
+    var(--fgo-lattice) 0 0 / 7rem 7rem,
+    linear-gradient(rgb(var(--navy-800) / 0.86), rgb(var(--navy-900) / 0.88));
+  box-shadow: 0 6px 18px rgb(0 0 0 / 0.32);
+}
+
+:root[data-frames="fgo"] .vn-moment-name {
+  color: var(--on-navy);
+  text-shadow: 0 1px 2px rgb(0 0 0 / 0.45);
+}
+

@@ -58,6 +58,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
+      data-theme={theme}
       data-font={font}
       data-narration={narration}
       data-frames={frames}

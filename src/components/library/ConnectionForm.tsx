@@ -331,8 +331,10 @@ export function ConnectionForm({ view, slot = 1 }: { view: ConnectionView; slot?
             {slot === 2 ? "Saved. Replies switch to this model when the main one fails." : "Saved. New replies use this model."}
           </span>
         )}
+        <div className="basis-full empty:hidden">
+          <ErrorText error={error} />
+        </div>
       </div>
-      <ErrorText error={error} />
 
       {view.source === "app" && (
         <section className="border-t border-line pt-8">

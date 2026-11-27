@@ -18,6 +18,7 @@ const n = (value: number) => new Intl.NumberFormat("en-GB", { notation: value >=
 const cachedShare = (r: UsageRow) => (r.cacheReported && r.promptTokens ? `${Math.round((100 * r.cachedTokens) / r.promptTokens)}%` : "—");
 
 function Table({ rows, label, name }: { rows: UsageRow[]; label: string; name: (key: string) => string }) {
+  const maxTokens = Math.max(1, ...rows.map((r) => r.promptTokens + r.completionTokens));
   return (
     <div className="overflow-x-auto">
       <table className="w-full min-w-[20rem] text-sm">
@@ -31,15 +32,25 @@ function Table({ rows, label, name }: { rows: UsageRow[]; label: string; name: (
           </tr>
         </thead>
         <tbody>
-          {rows.map((r) => (
-            <tr key={r.key} className="border-b border-line last:border-b-0">
-              <td className="py-2.5 pr-3 [overflow-wrap:anywhere]">{name(r.key)}</td>
-              <td className="py-2.5 pr-3 text-right tabular-nums">{n(r.requests)}</td>
-              <td className="py-2.5 pr-3 text-right tabular-nums">{r.counted ? n(r.promptTokens) : "—"}</td>
-              <td className="py-2.5 pr-3 text-right tabular-nums">{cachedShare(r)}</td>
-              <td className="py-2.5 text-right tabular-nums">{r.counted ? n(r.completionTokens) : "—"}</td>
-            </tr>
-          ))}
+          {rows.map((r) => {
+            const share = r.counted ? Math.round(((r.promptTokens + r.completionTokens) / maxTokens) * 100) : 0;
+            return (
+              <tr key={r.key} className="border-b border-line last:border-b-0">
+                <td className="py-2.5 pr-3 [overflow-wrap:anywhere]">
+                  <span>{name(r.key)}</span>
+                  {share > 0 && (
+                    <span className="mt-1.5 block h-1 w-full max-w-48 overflow-hidden rounded-full bg-raised" aria-hidden>
+                      <span className="block h-full rounded-full bg-accent/70" style={{ width: `${Math.max(2, share)}%` }} />
+                    </span>
+                  )}
+                </td>
+                <td className="py-2.5 pr-3 text-right tabular-nums">{n(r.requests)}</td>
+                <td className="py-2.5 pr-3 text-right tabular-nums">{r.counted ? n(r.promptTokens) : "—"}</td>
+                <td className="py-2.5 pr-3 text-right tabular-nums">{cachedShare(r)}</td>
+                <td className="py-2.5 text-right tabular-nums">{r.counted ? n(r.completionTokens) : "—"}</td>
+              </tr>
+            );
+          })}
         </tbody>
       </table>
     </div>
